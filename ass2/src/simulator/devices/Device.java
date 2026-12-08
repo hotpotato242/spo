@@ -1,8 +1,7 @@
 package simulator.devices;
 
 public class Device {
-    private String name;
-    
+
     public Device() {
     }
     
