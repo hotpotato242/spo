@@ -1,7 +1,9 @@
 package simulator;
 
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.IOException;
+import java.io.Reader;
+
+import loader.Utils;
 import simulator.devices.*;
 
 
@@ -58,5 +60,31 @@ public class Machine {
 
     public Device getDevice(int num) {return devices[num];}
     public void setDevice(int num, Device device) {devices[num]=device;}
+
+    /*public boolean loadSection(Reader r) throws IOException {
+        try {
+            String tip=Utils.readString(r, 1);//H
+            if (!tip.equals("H")) return false;
+            String ime=Utils.readString(r, 6);//ime programa
+            int zacetek=Utils.readWord(r);
+            int dolzina=Utils.readWord(r);
+
+            
+            while (true) {
+                tip=Utils.readString(r, 1);
+                switch (tip) {
+                    case "\n" -> {
+
+                    }
+                }
+            }
+
+
+        }  catch (IOException e) {
+            System.err.println("Napaka pri nalaganju: "+e.getMessage());
+            return false;
+        }  
+            
+    }*/
 
 }

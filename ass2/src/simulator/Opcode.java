@@ -31,6 +31,6 @@ public class Opcode {
     public static final int FLOAT = 0xC0, FIX = 0xC4, NORM = 0xC8,
                             SIO = 0xF0, HIO = 0xF4, TIO = 0xF8;
 
-    //ostali
+    //sistemski
     public static final int LPS = 0xD0, STI = 0xD4, SSK = 0xEC;
 }
