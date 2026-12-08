@@ -13,5 +13,6 @@ public class Register {
     }
 
     public int getValue() {return value;}
-    public void set(int val) {this.value=val;}
+    //maskiranje s 24 bitno vrednostjo, v sic so registri 24 bitni
+    public void set(int val) {this.value=val & 0xFFFFFF;}
 }
