@@ -1,10 +1,15 @@
 package simulator;
 
+import java.io.InputStream;
+import java.io.OutputStream;
+import simulator.devices.*;
+
 
 public class Machine {
     private Register a,x,l,b,s,t,pc,sw;
     private double f;//floating point operacije 6
     private final Register[] registri;
+    private Device[] devices;
 
     public Machine() {
         a=new Register ("A",0);
@@ -17,12 +22,19 @@ public class Machine {
         sw=new Register ("SW",9);
         f=0.0;
         registri=new Register[]{a,x,l,b,s,t,null,null,pc,sw};
+        devices=new Device[256];
+        devices[0]=new InputDevice(System.in);
+        devices[1]=new OutputDevice(System.out);
+        devices[2]=new OutputDevice(System.err);
+        for (int i=3; i<devices.length; i++) {
+            devices[i]=new FileDevice(String.format("%02X.dev",i));
+        }
     }
 
     public int getReg(int reg) {return registri[reg].getValue();}
     public void setReg(int reg, int val) {registri[reg].set(val);}
     
-    //vsi getterji in setterji ˇˇˇˇˇˇ
+    //vsi getterji in setterji za registreˇˇˇˇˇˇ
     public int getA() {return getReg(0);}
     public void setA(int val) {setReg(0, val);}
     public int getX() {return getReg(1);}
@@ -42,4 +54,9 @@ public class Machine {
 
     public double getF() {return f;}
     public void setF(double val) {f=val;}
+    //^^^^^^^^
+
+    public Device getDevice(int num) {return devices[num];}
+    public void setDevice(int num, Device device) {devices[num]=device;}
+
 }
