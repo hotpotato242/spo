@@ -108,4 +108,17 @@ public class Machine {
             
     }
 
+    //problem handlingˇˇˇˇˇˇˇ
+    public void notImplemented(String mnemonic) {
+
+    }
+
+    public void invalidOpCode(int opcode) {
+
+    }
+
+    public void invalidAddressing() {
+
+    }
+    //^^^^^^^^^^^^^^
 }
