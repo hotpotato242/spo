@@ -33,4 +33,5 @@ public class Opcode {
 
     //sistemski
     public static final int LPS = 0xD0, STI = 0xD4, SSK = 0xEC;
+
 }

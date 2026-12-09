@@ -110,15 +110,43 @@ public class Machine {
 
     //problem handlingˇˇˇˇˇˇˇ
     public void notImplemented(String mnemonic) {
-
+        System.err.println("Ukaz ni implementiran "+mnemonic);
     }
 
-    public void invalidOpCode(int opcode) {
-
+    public void invalidOpcode(int opcode) {
+        System.err.println(String.format("Neveljavna operacijska koda: 0x%02X",opcode));
     }
 
     public void invalidAddressing() {
-
+        System.err.println("Neveljavno naslavljanje");
     }
     //^^^^^^^^^^^^^^
+
+    public int fetch() {
+        int tmp=getPC();
+        setPC(tmp+1);
+        return memory.getByte(tmp);
+    }
+
+    public void execute() {
+        int opcode=fetch();
+        if (execF1(opcode)) return;
+        int operands=fetch();
+        if (execF2(opcode, operands)) return;
+        int ni=opcode & 0x03;
+        if (execSICF3F4(opcode, ni, operands)) return;
+        invalidOpcode(opcode);
+    }
+
+    public boolean execF1(int opcode) {
+        return false;
+    }
+
+    public boolean execF2(int opcode, int operand) {
+        return false;
+    }
+
+    public boolean execSICF3F4(int opcode, int ni, int operand) {
+        return false;
+    }
 }
