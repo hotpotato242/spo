@@ -22,4 +22,11 @@ public class Utils {
     public static int readWord(Reader r) throws IOException {
         return Integer.parseInt(readString(r, 6), 16);
     }
+
+    public static void skipLine(Reader r) throws IOException {
+        String znak=null;
+        while (!znak.equals("\n")) {
+            znak=readString(r, 1);
+        }
+    }
 }

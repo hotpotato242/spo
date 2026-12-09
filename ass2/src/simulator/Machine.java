@@ -12,6 +12,8 @@ public class Machine {
     private double f;//floating point operacije 6
     private final Register[] registri;
     private Device[] devices;
+    private Pomnilnik memory;
+    private String progName;
 
     public Machine() {
         a=new Register ("A",0);
@@ -31,6 +33,8 @@ public class Machine {
         for (int i=3; i<devices.length; i++) {
             devices[i]=new FileDevice(String.format("%02X.dev",i));
         }
+        memory=new Pomnilnik();
+
     }
 
     public int getReg(int reg) {return registri[reg].getValue();}
@@ -61,30 +65,47 @@ public class Machine {
     public Device getDevice(int num) {return devices[num];}
     public void setDevice(int num, Device device) {devices[num]=device;}
 
-    /*public boolean loadSection(Reader r) throws IOException {
+    public String getProgName() {return this.progName;}
+
+    public boolean loadSection(Reader r) {
         try {
             String tip=Utils.readString(r, 1);//H
             if (!tip.equals("H")) return false;
-            String ime=Utils.readString(r, 6);//ime programa
+            progName=Utils.readString(r, 6);//ime programa
             int zacetek=Utils.readWord(r);
             int dolzina=Utils.readWord(r);
 
-            
             while (true) {
                 tip=Utils.readString(r, 1);
                 switch (tip) {
-                    case "\n" -> {
-
+                    case "E" -> {
+                        setPC(Utils.readWord(r));
+                        return true;
                     }
+                    case "T" -> {
+                        int trenutniCodeAddress=Utils.readWord(r);
+                        int len=Utils.readByte(r);
+                        if (trenutniCodeAddress<zacetek || trenutniCodeAddress+len>zacetek+dolzina) return false;
+                        for (int i=0; i<len; i++) {
+                            memory.setByte(trenutniCodeAddress++, Utils.readByte(r));
+                        }
+                    }
+                    case "M","R","D" -> Utils.skipLine(r);
+                    case "\n", "\r" -> {}
+                    default -> {System.err.println("Neznan zapis: "+tip); return false;}
                 }
             }
 
 
-        }  catch (IOException e) {
+        }  catch (IOException | NumberFormatException e) {
             System.err.println("Napaka pri nalaganju: "+e.getMessage());
             return false;
+            //tukaj ujamemo IOexception zato ga ne rabimo potem vržt pri dekalraciji funkcije
+            //moramo pa ujeti numberformat ker ga vrže parseInt, ampak ker je 
+            //unchecked ga mi nerabimo eksplicitno throwati pri Utils funkcijah
+            //ujeti ga je potrebno ce ne se program sesuje
         }  
             
-    }*/
+    }
 
 }
