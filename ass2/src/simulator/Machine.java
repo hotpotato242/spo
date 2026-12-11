@@ -2,6 +2,8 @@ package simulator;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import loader.Utils;
 import simulator.devices.*;
@@ -15,9 +17,12 @@ public class Machine {
     private Pomnilnik memory;
     private String progName;
 
-    private static final int LT=1;
-    private static final int EQ=0;
-    private static final int GT=2;
+    private static final int LT=0x00;
+    private static final int EQ=0x40;
+    private static final int GT=0x80;
+
+    private Timer timer;
+    private int speed=1;
     
 
     public Machine() {
@@ -39,7 +44,6 @@ public class Machine {
             devices[i]=new FileDevice(String.format("%02X.dev",i));
         }
         memory=new Pomnilnik();
-
     }
 
     public int getReg(int reg) {return registri[reg].getValue();}
@@ -67,9 +71,9 @@ public class Machine {
     public void setF(double val) {f=val;}
 
     //6-7 z leve
-    public int getCC() {return (getSW()>>16) & 0x3;} 
+    public int getCC() {return getSW() & 0xC0;} 
     public void setCC(int value) {
-        setSW((getSW() & ~0x030000) | (value<<16));//pobrises in nato nastavis
+        setSW((getSW() & ~0xC0) | value);//pobrises in nato nastavis
     }
     //^^^^^^^^
 
@@ -407,4 +411,39 @@ public class Machine {
     private void doRd(int operand) {setA((getA() & 0xFFFF00) | (devices[operand].read() & 0xFF));}
     private void doWd(int operand) {devices[operand].write((byte)(getA() & 0xFF));}
     private void doTd(int operand) {setCC(devices[operand].test()?LT:EQ);}
+
+
+    // Zažene oz. nadaljuje samodejno izvajanje.
+    public void start() {
+        if (isRunning()) return;
+        TimerTask task=new TimerTask() {
+            @Override 
+            public void run() {
+                for (int i=0; i<speed; i++) {
+                    int prej=getPC();
+                    step();
+                    if (getPC()==prej) {stop(); return;}//halt J halt
+                } 
+            }
+        };
+        timer=new Timer();
+        timer.scheduleAtFixedRate(task,0,1);
+    } 
+    
+    // Zaustavi samodejno izvajanje.
+    public void stop() {
+        if (!isRunning()) return;
+        timer.cancel();
+        timer=null;//da nebo is running vracal true
+    }
+    
+    // Pove, ali je samodejno izvajanje trenutno v teku.
+    public boolean isRunning() {return timer!=null;}
+
+    //herzi so v tem primeru enaki kolicini ukazov na sekundo 
+    //1 kHz=100 ukazov
+    public int getSpeed() {return speed;}
+    public void setSpeed(int kHz) {speed=Math.max(1,kHz);}
+    
+    public void step() {execute();}
 }
