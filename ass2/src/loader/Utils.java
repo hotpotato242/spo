@@ -24,9 +24,6 @@ public class Utils {
     }
 
     public static void skipLine(Reader r) throws IOException {
-        String znak=null;
-        while (!znak.equals("\n")) {
-            znak=readString(r, 1);
-        }
+        while (!readString(r, 1).equals("\n")) {}
     }
 }

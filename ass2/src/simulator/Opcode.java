@@ -1,5 +1,9 @@
 package simulator;
 
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class Opcode {
     // load / store
     public static final int LDA = 0x00, LDX = 0x04, LDL = 0x08, LDB = 0x68,
@@ -33,5 +37,90 @@ public class Opcode {
 
     //sistemski
     public static final int LPS = 0xD0, STI = 0xD4, SSK = 0xEC;
+
+
+    public static final Map<Integer, String> CODES=new HashMap<>();
+    public static final Map<String, Integer> IMENA=new HashMap<>();
+
+    private static void dodaj(String ime, int koda) {
+        CODES.put(koda,ime);   
+        IMENA.put(ime,koda);
+    }
+    static {
+        // load / store
+        dodaj("LDA", LDA);
+        dodaj("LDX", LDX);
+        dodaj("LDL", LDL);
+        dodaj("LDB", LDB);
+        dodaj("LDS", LDS);
+        dodaj("LDT", LDT);
+        dodaj("LDF", LDF);
+        dodaj("LDCH", LDCH);
+        dodaj("STA", STA);
+        dodaj("STX", STX);
+        dodaj("STL", STL);
+        dodaj("STB", STB);
+        dodaj("STS", STS);
+        dodaj("STT", STT);
+        dodaj("STF", STF);
+        dodaj("STCH", STCH);
+        dodaj("STSW", STSW);
+
+        // aritmetika
+        dodaj("ADD", ADD);
+        dodaj("SUB", SUB);
+        dodaj("MUL", MUL);
+        dodaj("DIV", DIV);
+        dodaj("AND", AND);
+        dodaj("OR", OR);
+        dodaj("COMP", COMP);
+        dodaj("TIX", TIX);
+
+        // skoki
+        dodaj("J", J);
+        dodaj("JEQ", JEQ);
+        dodaj("JGT", JGT);
+        dodaj("JLT", JLT);
+        dodaj("JSUB", JSUB);
+        dodaj("RSUB", RSUB);
+
+        // vhod / izhod
+        dodaj("RD", RD);
+        dodaj("WD", WD);
+        dodaj("TD", TD);
+
+        // format 2
+        dodaj("ADDR", ADDR);
+        dodaj("SUBR", SUBR);
+        dodaj("MULR", MULR);
+        dodaj("DIVR", DIVR);
+        dodaj("COMPR", COMPR);
+        dodaj("SHIFTL", SHIFTL);
+        dodaj("SHIFTR", SHIFTR);
+        dodaj("RMO", RMO);
+        dodaj("SVC", SVC);
+        dodaj("CLEAR", CLEAR);
+        dodaj("TIXR", TIXR);
+
+        // float
+        dodaj("ADDF", ADDF);
+        dodaj("SUBF", SUBF);
+        dodaj("MULF", MULF);
+        dodaj("DIVF", DIVF);
+        dodaj("COMPF", COMPF);
+
+        // format 1
+        dodaj("FLOAT", FLOAT);
+        dodaj("FIX", FIX);
+        dodaj("NORM", NORM);
+        dodaj("SIO", SIO);
+        dodaj("HIO", HIO);
+        dodaj("TIO", TIO);
+
+        // sistemski
+        dodaj("LPS", LPS);
+        dodaj("STI", STI);
+        dodaj("SSK", SSK);
+    }
 
 }
