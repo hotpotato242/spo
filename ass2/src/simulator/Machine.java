@@ -421,7 +421,7 @@ public class Machine {
             public void run() {
                 for (int i=0; i<speed; i++) {
                     int prej=getPC();
-                    step();
+                    step(); 
                     if (getPC()==prej) {stop(); return;}//halt J halt
                 } 
             }
