@@ -1,8 +1,10 @@
 package simulator;
+import java.util.List;
 
 public class Pomnilnik {
     private static final int MAX_ADDRESS=(1<<20)-1;
     private byte[] memory;
+    private List<int[]> log;
 
     public Pomnilnik() {
         memory=new byte[MAX_ADDRESS+1];
@@ -19,6 +21,7 @@ public class Pomnilnik {
 
     public void setByte(int addr, int val) {
         check(addr);
+        if (log!=null) log.add(new int[]{addr,memory[addr] & 0xFF});
         memory[addr]=(byte) (val & 0xFF);
     }
 
@@ -53,5 +56,12 @@ public class Pomnilnik {
             setByte(addr+i, (int)(bits>>>(40-8*i)));
         }
         //>>> zato da se na levi dodajajo 0, nepredznaceni premik
+    }
+
+    public List<int[]> getLog() {
+        return log;
+    }
+    public void setLog(List<int[]> log) {
+        this.log=log;
     }
 }

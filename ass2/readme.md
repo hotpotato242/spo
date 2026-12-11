@@ -13,6 +13,7 @@ Kot argument podamo samo ime datoteke iz mape `obj_test_files`, brez poti.
 - **Step** - izvede en ukaz
 - **Start** - samodejno izvajanje
 - **Stop** - prekine izvajanje
+- **Hitrost** - prikazuje trenutno hitrost. Lahko jo tudi povečamo ali zmanjšamo dokler je znotraj intervala 1-1000
 
 Okno prikazuje vrednosti registrov, stanje izvajanja in hitrost, izvajanje pa se samo ustavi ko naleti na `halt J halt`.
 

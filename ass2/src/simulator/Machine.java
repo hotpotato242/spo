@@ -4,6 +4,10 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.List;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 
 import loader.Utils;
 import simulator.devices.*;
@@ -23,17 +27,23 @@ public class Machine {
 
     private Timer timer;
     private int speed=1;
+
+    //za undo 
+    private record Stanje(int[] reg, double f, List<int[]> bajti) {}
+    private final Deque<Stanje> zgodovina=new ArrayDeque<>();
+    private static final int[] REG={0,1,2,3,4,5,8,9};
+
     
 
     public Machine() {
-        a=new Register ("A",0);
-        x=new Register ("X",1);
-        l=new Register ("L",2);
-        b=new Register ("B",3);
-        s=new Register ("S",4);
-        t=new Register ("T",5);
-        pc=new Register ("PC",8);
-        sw=new Register ("SW",9);
+        a=new Register ();
+        x=new Register ();
+        l=new Register ();
+        b=new Register ();
+        s=new Register ();
+        t=new Register ();
+        pc=new Register ();
+        sw=new Register ();
         f=0.0;
         registri=new Register[]{a,x,l,b,s,t,null,null,pc,sw};
         devices=new Device[256];
@@ -445,5 +455,34 @@ public class Machine {
     public int getSpeed() {return speed;}
     public void setSpeed(int kHz) {speed=Math.max(1,kHz);}
     
-    public void step() {execute();}
+    public void step() {
+        int[] reg=new int[REG.length];
+        for (int i=0; i<reg.length; i++) {reg[i]=getReg(REG[i]);}
+        //prepises registre
+        double oldF=getF();
+        List<int[]> bajti=new ArrayList<>();
+
+        memory.setLog(bajti);//memory log kaze sedaj na bajte, zapise vse spremembe v tem koraku
+        execute();
+        memory.setLog(null);//ga odstranis
+        zgodovina.push(new Stanje(reg,oldF,bajti));
+        if (zgodovina.size()>1000) zgodovina.removeLast();//neka omejitev
+    }
+
+    public void undo() {
+        if (isRunning() || zgodovina.isEmpty()) return;
+        Stanje st=zgodovina.pop();
+        for (int i=st.bajti().size()-1; i>=0; i--) {
+            int[] sprememba=st.bajti().get(i);
+            memory.setByte(sprememba[0], sprememba[1]);
+        }
+        for (int i=0; i<REG.length; i++) {
+            setReg(REG[i], st.reg()[i]);
+        }
+        setF(st.f());
+        //f() zato ker to so getterji recorda, ki jih samodejno ustvari 
+    }
+
+    //za ui
+    public int getByte(int addr) {return memory.getByte(addr);}
 }

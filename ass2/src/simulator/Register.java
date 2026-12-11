@@ -2,13 +2,9 @@ package simulator;
 
 public class Register {
     
-    private String name;
-    private int numberOfRegister;
     private int value;
 
-    public Register (String name, int numberOfRegister) {
-        this.name=name;
-        this.numberOfRegister=numberOfRegister;
+    public Register () {
         this.value=0;
     }
 
