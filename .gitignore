@@ -2,3 +2,5 @@ bin/
 *.log
 *.lst
 *.obj
+out/
+!ass2/obj_test_files/*.obj
