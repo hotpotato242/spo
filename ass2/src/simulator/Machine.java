@@ -178,7 +178,8 @@ public class Machine {
         switch (opcode) {
             case Opcode.FLOAT -> {doFloat(); return true;}
             case Opcode.FIX -> {doFix(); return true;}
-            case Opcode.NORM, Opcode.SIO, Opcode.HIO, Opcode.TIO -> {
+            case Opcode.NORM -> {doNorm();return true;}
+            case Opcode.SIO, Opcode.HIO, Opcode.TIO -> {
                 notImplemented(Opcode.CODES.get(opcode));
                 return true;
             }
@@ -224,7 +225,7 @@ public class Machine {
         //stores and jumps ne morejo bit immediate
         switch (opcode & 0xFC) {
             case Opcode.STA, Opcode.STX, Opcode.STL, Opcode.STB, Opcode.STS, Opcode.STT,
-                 Opcode.STCH, Opcode.STSW, Opcode.J, Opcode.JEQ, Opcode.JGT, Opcode.JLT,
+                 Opcode.STCH, Opcode.STF, Opcode.STSW, Opcode.J, Opcode.JEQ, Opcode.JGT, Opcode.JLT,
                  Opcode.JSUB -> {
                 if (ni==0x1) {invalidAddressing(); return true;}
             }
@@ -285,8 +286,16 @@ public class Machine {
             case Opcode.RD -> {doRd(byteOperand(address, ni));}
             case Opcode.WD -> {doWd(byteOperand(address, ni));}
             case Opcode.TD -> {doTd(byteOperand(address, ni));}
-            case Opcode.LDF, Opcode.STF, Opcode.ADDF, Opcode.SUBF, Opcode.MULF, Opcode.DIVF,
-                 Opcode.COMPF, Opcode.LPS, Opcode.STI, Opcode.SSK -> {
+            case Opcode.LDF,Opcode.ADDF, Opcode.SUBF, Opcode.MULF, Opcode.DIVF,
+                 Opcode.COMPF -> {
+                    if (type.equals("SIC")) {nonExistantSICCommand(Opcode.CODES.get(opcode));return true;}
+                    doFloatOp(opcode & 0xFC, floatOperand(address,ni));
+                }
+            case Opcode.STF -> {
+                if (type.equals("SIC")) {nonExistantSICCommand(Opcode.CODES.get(opcode));return true;}
+                memory.setFloat(address,getF());
+            }
+            case Opcode.LPS, Opcode.STI, Opcode.SSK -> {
                 notImplemented(Opcode.CODES.get(opcode & 0xFC));
             }
             default -> {return false;}
@@ -485,4 +494,27 @@ public class Machine {
 
     //za ui
     public int getByte(int addr) {return memory.getByte(addr);}
+
+    //za float operacije
+    private double floatOperand(int address, int ni) {
+        return ni==0x01? address:memory.getFloat(address);
+    }
+
+
+    //tukaj ne rabis signed. Ti spravis shranjeno 6B stevilo z getFloat na vrh
+    //64 bitnega zapisa double najbolj levi bit predstavlaj ze pravilen predznak
+    private void doFloatOp(int opcode,double operand) {
+        switch (opcode) {
+            case Opcode.LDF -> setF(operand);
+            case Opcode.ADDF -> setF(getF()+operand);
+            case Opcode.SUBF -> setF(getF()-operand);
+            case Opcode.MULF -> setF(getF()*operand);
+            case Opcode.DIVF -> {
+                if (operand==0) System.err.println("Deljenje z 0");
+                else setF(getF()/operand);
+            }
+            case Opcode.COMPF -> setCC(getF()<operand?LT:getF()==operand?EQ:GT);
+        }
+    }
+    private void doNorm() {}//ker je f double je vedno normaliziran
 }
